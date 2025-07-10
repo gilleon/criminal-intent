@@ -1,5 +1,12 @@
-import React, { createContext, useContext, useState, ReactNode } from "react";
+import React, {
+  createContext,
+  useContext,
+  useState,
+  ReactNode,
+  useEffect,
+} from "react";
 import { StyleSheet } from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 // Define theme types
 type ThemeType = "light" | "dark" | "blue" | "green" | "sepia" | "purple";
@@ -58,7 +65,10 @@ interface ThemeContextType {
   setTheme: (theme: ThemeType) => void;
   themes: typeof themes;
   styles: typeof baseStyles;
+  isLoading: boolean;
 }
+
+const THEME_STORAGE_KEY = "app_theme";
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
@@ -94,10 +104,34 @@ interface ThemeProviderProps {
 }
 
 export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
-  const [theme, setTheme] = useState<ThemeType>("light");
+  const [theme, setThemeState] = useState<ThemeType>("light");
+  const [isLoading, setIsLoading] = useState(true);
 
-  const toggleTheme = () => {
-    setTheme((prevTheme) => (prevTheme === "light" ? "dark" : "light"));
+  useEffect(() => {
+    loadTheme();
+  }, []);
+
+  const loadTheme = async () => {
+    try {
+      const savedTheme = await AsyncStorage.getItem(THEME_STORAGE_KEY);
+      if (savedTheme && Object.keys(themes).includes(savedTheme)) {
+        setThemeState(savedTheme as ThemeType);
+      }
+    } catch (error) {
+      console.error("Failed to load theme:", error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const setTheme = async (newTheme: ThemeType) => {
+    try {
+      await AsyncStorage.setItem(THEME_STORAGE_KEY, newTheme);
+      setThemeState(newTheme);
+    } catch (error) {
+      console.error("Failed to save theme:", error);
+      setThemeState(newTheme);
+    }
   };
 
   const colors = themes[theme];
@@ -132,6 +166,7 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
     setTheme,
     themes,
     styles,
+    isLoading,
   };
 
   return (
