@@ -6,10 +6,10 @@ import {
   FlatList,
   Pressable,
   ActivityIndicator,
-  Image,
 } from "react-native";
 import { useTheme } from "../context/ThemeContext";
 import { Ionicons } from "@expo/vector-icons";
+import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useRouter } from "expo-router";
 import { useFocusEffect } from "@react-navigation/native";
@@ -83,24 +83,18 @@ export default function HomeScreen() {
         <Text style={[themeStyles.text, styles.crimeTitle]} numberOfLines={1}>
           {item.title}
         </Text>
-        <Text style={[themeStyles.text, styles.crimeDetails]} numberOfLines={2}>
-          {item.details}
-        </Text>
         <Text style={[themeStyles.text, styles.crimeDate]}>
           {formatDate(item.date)}
         </Text>
-        <Text style={[themeStyles.text, styles.crimeId]}>
-          ID: {item.id.slice(0, 8)}...
-        </Text>
       </View>
 
-      {item.image && (
-        <Image source={{ uri: item.image }} style={styles.thumbnailImage} />
-      )}
-
       {item.solved && (
-        <View style={[styles.solvedBadge, { backgroundColor: colors.primary }]}>
-          <Ionicons name="checkmark" size={16} color="#fff" />
+        <View style={styles.handcuffContainer}>
+          <MaterialCommunityIcons
+            name="handcuffs"
+            size={24}
+            color={colors.primary}
+          />
         </View>
       )}
     </Pressable>
@@ -116,8 +110,6 @@ export default function HomeScreen() {
 
   return (
     <View style={[themeStyles.container, styles.container]}>
-      <Text style={themeStyles.title}>Criminal Intent</Text>
-
       {crimes.length > 0 ? (
         <FlatList
           data={crimes}
@@ -173,41 +165,21 @@ const styles = StyleSheet.create({
   },
   crimeItemContent: {
     flex: 1,
-    marginRight: 8,
   },
   crimeTitle: {
     fontWeight: "600",
     fontSize: 16,
     marginBottom: 4,
   },
-  crimeDetails: {
-    fontSize: 14,
-    marginBottom: 4,
-    opacity: 0.8,
-  },
   crimeDate: {
     fontSize: 12,
     opacity: 0.6,
-    marginBottom: 2,
   },
-  crimeId: {
-    fontSize: 10,
-    opacity: 0.5,
-    fontFamily: "monospace",
-  },
-  thumbnailImage: {
-    width: 60,
-    height: 60,
-    borderRadius: 4,
-    marginLeft: 8,
-  },
-  solvedBadge: {
-    position: "absolute",
-    top: 8,
-    right: 8,
-    width: 24,
-    height: 24,
-    borderRadius: 12,
+  handcuffContainer: {
+    marginLeft: 16,
+    padding: 8,
+    borderRadius: 16,
+    backgroundColor: "rgba(0, 0, 0, 0.05)",
     justifyContent: "center",
     alignItems: "center",
   },
