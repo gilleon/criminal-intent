@@ -9,8 +9,7 @@ export const crimeStorage = {
     try {
       const crimesJson = await AsyncStorage.getItem(CRIMES_STORAGE_KEY);
       return crimesJson ? JSON.parse(crimesJson) : [];
-    } catch (error) {
-      console.error("Failed to get crimes:", error);
+    } catch {
       return [];
     }
   },
@@ -65,8 +64,7 @@ export const crimeStorage = {
     try {
       const crimes = await this.getAllCrimes();
       return crimes.find((c) => c.id === crimeId) || null;
-    } catch (error) {
-      console.error(`Failed to get crime by UUID ${crimeId}:`, error);
+    } catch {
       return null;
     }
   },
@@ -81,8 +79,7 @@ export const crimeStorage = {
           crime.title.toLowerCase().includes(lowercaseQuery) ||
           crime.details.toLowerCase().includes(lowercaseQuery)
       );
-    } catch (error) {
-      console.error("Failed to search crimes:", error);
+    } catch {
       return [];
     }
   },
@@ -117,8 +114,7 @@ export const crimeStorage = {
         unsolved,
         solvedPercentage,
       };
-    } catch (error) {
-      console.error("Failed to get crime statistics:", error);
+    } catch {
       return {
         total: 0,
         solved: 0,
@@ -133,8 +129,7 @@ export const crimeStorage = {
     try {
       const crimes = await this.getAllCrimes();
       return crimes.filter((crime) => crime.solved === solved);
-    } catch (error) {
-      console.error("Failed to get crimes by solved status:", error);
+    } catch {
       return [];
     }
   },
@@ -149,8 +144,7 @@ export const crimeStorage = {
             new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
         )
         .slice(0, limit);
-    } catch (error) {
-      console.error("Failed to get recent crimes:", error);
+    } catch {
       return [];
     }
   },
