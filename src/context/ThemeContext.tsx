@@ -1,8 +1,8 @@
-import React, { createContext, useContext, useState, ReactNode } from 'react';
-import { StyleSheet } from 'react-native';
+import React, { createContext, useContext, useState, ReactNode } from "react";
+import { StyleSheet } from "react-native";
 
 // Define theme types
-type ThemeType = 'light' | 'dark' | 'blue' | 'green' | 'sepia' | 'purple';
+type ThemeType = "light" | "dark" | "blue" | "green" | "sepia" | "purple";
 
 // Define theme colors
 interface ThemeColors {
@@ -14,41 +14,41 @@ interface ThemeColors {
 
 const themes: Record<ThemeType, ThemeColors> = {
   light: {
-    background: '#FFFFFF',
-    text: '#1A1A1A',
-    primary: '#0066CC',
-    secondary: '#5D5FEF',
+    background: "#FFFFFF",
+    text: "#1A1A1A",
+    primary: "#0066CC",
+    secondary: "#5D5FEF",
   },
   dark: {
-    background: '#1A1A1A',
-    text: '#F2F2F2',
-    primary: '#4D90FE',
-    secondary: '#7B68EE',
+    background: "#1A1A1A",
+    text: "#F2F2F2",
+    primary: "#4D90FE",
+    secondary: "#7B68EE",
   },
   blue: {
-    background: '#E8F0FE',
-    text: '#0A2463',
-    primary: '#3E92CC',
-    secondary: '#2D82B7',
+    background: "#E8F0FE",
+    text: "#0A2463",
+    primary: "#3E92CC",
+    secondary: "#2D82B7",
   },
   green: {
-    background: '#F1F7ED',
-    text: '#1E3F20',
-    primary: '#4CB944',
-    secondary: '#2E8B57',
+    background: "#F1F7ED",
+    text: "#1E3F20",
+    primary: "#4CB944",
+    secondary: "#2E8B57",
   },
   sepia: {
-    background: '#F9F3DF',
-    text: '#5E4B28',
-    primary: '#9C6644',
-    secondary: '#A47E3B',
+    background: "#F9F3DF",
+    text: "#5E4B28",
+    primary: "#9C6644",
+    secondary: "#A47E3B",
   },
   purple: {
-    background: '#F3E5F5',
-    text: '#4A148C',
-    primary: '#9C27B0',
-    secondary: '#7B1FA2',
-  }
+    background: "#F3E5F5",
+    text: "#4A148C",
+    primary: "#9C27B0",
+    secondary: "#7B1FA2",
+  },
 };
 
 // Create theme context
@@ -73,19 +73,19 @@ const baseStyles = StyleSheet.create({
   },
   title: {
     fontSize: 24,
-    fontWeight: 'bold',
+    fontWeight: "bold",
     marginBottom: 16,
   },
   button: {
     paddingHorizontal: 16,
     paddingVertical: 10,
     borderRadius: 8,
-    alignItems: 'center',
+    alignItems: "center",
     marginVertical: 8,
   },
   buttonText: {
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: "600",
   },
 });
 
@@ -94,10 +94,10 @@ interface ThemeProviderProps {
 }
 
 export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
-  const [theme, setTheme] = useState<ThemeType>('light');
+  const [theme, setTheme] = useState<ThemeType>("light");
 
   const toggleTheme = () => {
-    setTheme(prevTheme => (prevTheme === 'light' ? 'dark' : 'light'));
+    setTheme((prevTheme) => (prevTheme === "light" ? "dark" : "light"));
   };
 
   const colors = themes[theme];
@@ -122,7 +122,7 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
     },
     buttonText: {
       ...baseStyles.buttonText,
-      color: '#FFFFFF',
+      color: "#FFFFFF",
     },
   };
 
@@ -134,13 +134,16 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
     styles,
   };
 
-  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
+  return (
+    <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>
+  );
 };
 
+// Custom hook to use the theme context
 export const useTheme = (): ThemeContextType => {
   const context = useContext(ThemeContext);
   if (context === undefined) {
-    throw new Error('useTheme must be used within a ThemeProvider');
+    throw new Error("useTheme must be used within a ThemeProvider");
   }
   return context;
 };
