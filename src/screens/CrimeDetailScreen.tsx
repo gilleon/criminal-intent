@@ -7,42 +7,54 @@ import {
   ScrollView,
   KeyboardAvoidingView,
   Platform,
+  ActivityIndicator,
 } from "react-native";
 import { useTheme } from "../context/ThemeContext";
 import DateTimePicker from "@react-native-community/datetimepicker";
-import { useRouter } from "expo-router";
+import { useRouter, useLocalSearchParams } from "expo-router";
 
-// Import form components
 import TextInputField from "../components/forms/TextInputField";
 import DatePickerField from "../components/forms/DatePickerField";
 import CheckboxField from "../components/forms/CheckboxField";
 import ImagePickerField from "../components/forms/ImagePickerField";
 
-// Import custom hook
 import { useCrimeForm } from "../hooks/useCrimeForm";
 
 export default function CrimeDetailScreen() {
   const router = useRouter();
-  const { styles: themeStyles } = useTheme();
+  const params = useLocalSearchParams();
+  const { colors, styles: themeStyles } = useTheme();
 
-  // Use the custom hook
+  const crimeId = params.id as string | undefined;
+  const isEditMode = params.mode === "edit" && crimeId;
+
   const {
     formData,
     showDatePicker,
     isSaving,
+    isLoading,
     updateFormData,
     onDateChange,
     pickImage,
     saveCrime,
     formatDate,
+    openDatePicker,
   } = useCrimeForm({
+    crimeId: isEditMode ? crimeId : undefined,
     onSaveSuccess: () => router.back(),
-    onSaveError: (error) => console.error("Save error:", error),
+    onLoadError: () => router.back(),
   });
 
-  const handleSave = async () => {
-    await saveCrime();
-  };
+  if (isLoading) {
+    return (
+      <View style={[themeStyles.container, styles.loadingContainer]}>
+        <ActivityIndicator size="large" color={colors.primary} />
+        <Text style={[themeStyles.text, styles.loadingText]}>
+          Loading crime details...
+        </Text>
+      </View>
+    );
+  }
 
   return (
     <KeyboardAvoidingView
@@ -61,7 +73,7 @@ export default function CrimeDetailScreen() {
           <DatePickerField
             label="Date"
             date={formData.date}
-            onPress={() => updateFormData("date", formData.date)}
+            onPress={openDatePicker}
             formatDate={formatDate}
             style={styles.datePickerContainer}
           />
@@ -91,11 +103,11 @@ export default function CrimeDetailScreen() {
 
         <Pressable
           style={[themeStyles.button, styles.saveButton]}
-          onPress={handleSave}
+          onPress={saveCrime}
           disabled={isSaving}
         >
-          <Text style={[themeStyles.buttonText, { color: "#fff" }]}>
-            {isSaving ? "SAVING..." : "SAVE"}
+          <Text style={[themeStyles.buttonText, styles.saveButtonText]}>
+            {isSaving ? "SAVING..." : isEditMode ? "UPDATE" : "SAVE"}
           </Text>
         </Pressable>
 
@@ -115,6 +127,16 @@ export default function CrimeDetailScreen() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   container: { paddingVertical: 12, paddingHorizontal: 16 },
+  loadingContainer: {
+    justifyContent: "center",
+    alignItems: "center",
+    paddingHorizontal: 32,
+  },
+  loadingText: {
+    marginTop: 16,
+    textAlign: "center",
+    fontSize: 16,
+  },
   rowContainer: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -123,4 +145,5 @@ const styles = StyleSheet.create({
   datePickerContainer: { flex: 3, marginRight: 8 },
   solvedContainer: { flex: 2 },
   saveButton: { marginTop: 16, marginBottom: 24 },
+  saveButtonText: { color: "white" },
 });
