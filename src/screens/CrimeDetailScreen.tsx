@@ -41,7 +41,6 @@ export default function CrimeDetailScreen() {
     openDatePicker,
   } = useCrimeForm({
     crimeId: isEditMode ? crimeId : undefined,
-    onSaveSuccess: () => router.back(),
     onLoadError: () => router.back(),
   });
 
