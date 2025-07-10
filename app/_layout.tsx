@@ -1,7 +1,7 @@
-import React, { useContext } from 'react';
-import { Stack } from 'expo-router';
-import { ThemeProvider, useTheme } from '../src/context/ThemeContext';
-import HeaderRight from '../src/components/HeaderRight';
+import React, { useContext } from "react";
+import { Stack } from "expo-router";
+import { ThemeProvider, useTheme } from "../src/context/ThemeContext";
+import HeaderRight from "../src/components/HeaderRight";
 
 export default function RootLayout() {
   return (
@@ -13,7 +13,7 @@ export default function RootLayout() {
 
 function StackWithTheme() {
   const { theme, colors } = useTheme();
-  
+
   return (
     <Stack
       screenOptions={{

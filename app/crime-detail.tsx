@@ -1,3 +1,3 @@
-import CrimeDetailScreen from "@/src/screens/CrimeDetailScreen";
+import CrimeDetailScreen from "../src/screens/CrimeDetailScreen";
 
 export default CrimeDetailScreen;
