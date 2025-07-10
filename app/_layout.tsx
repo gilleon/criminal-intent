@@ -18,14 +18,14 @@ function StackWithTheme() {
     <Stack
       screenOptions={{
         headerRight: () => <HeaderRight />,
-        headerStyle: { 
-          backgroundColor: theme === 'light' ? '#f8f9fa' : '#2d2d2d' 
+        headerStyle: {
+          backgroundColor: theme === "light" ? "#f8f9fa" : "#2d2d2d",
         },
-        headerTintColor: theme === 'light' ? '#343a40' : '#f8f9fa',
-        headerTitleStyle: { 
-          fontWeight: 'bold', 
+        headerTintColor: theme === "light" ? "#343a40" : "#f8f9fa",
+        headerTitleStyle: {
+          fontWeight: "bold",
           fontSize: 24,
-          color: theme === 'light' ? '#343a40' : '#f8f9fa'
+          color: theme === "light" ? "#343a40" : "#f8f9fa",
         },
       }}
     >
@@ -33,15 +33,22 @@ function StackWithTheme() {
         name="index"
         options={{
           headerShown: true,
-          title: 'Criminal Intent',
+          title: "Criminal Intent",
         }}
       />
       <Stack.Screen
         name="settings"
         options={{
           headerShown: true,
-          title: 'Settings',
+          title: "Settings",
           headerRight: () => null,
+        }}
+      />
+      <Stack.Screen
+        name="crime-detail"
+        options={{
+          headerShown: true,
+          title: "Criminal Intent",
         }}
       />
     </Stack>
