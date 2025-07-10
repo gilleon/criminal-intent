@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { Alert } from "react-native";
 import * as ImagePicker from "expo-image-picker";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import * as Crypto from "expo-crypto";
 
 export type Crime = {
   id: string;
@@ -11,6 +12,7 @@ export type Crime = {
   solved: boolean;
   image: string | null;
   createdAt: string;
+  updatedAt?: string;
 };
 
 type FormData = {
@@ -22,8 +24,10 @@ type FormData = {
 };
 
 type UseCrimeFormOptions = {
+  crimeId?: string;
   onSaveSuccess?: () => void;
   onSaveError?: (error: Error) => void;
+  onLoadError?: (error: Error) => void;
 };
 
 export const useCrimeForm = (options: UseCrimeFormOptions = {}) => {
@@ -37,32 +41,81 @@ export const useCrimeForm = (options: UseCrimeFormOptions = {}) => {
 
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
-  const updateFormData = <K extends keyof FormData>(
-    field: K,
-    value: FormData[K]
-  ) => {
-    setFormData((prev) => ({ ...prev, [field]: value }));
-  };
-
-  const formatDate = (date: Date) =>
-    date.toLocaleDateString("en-US", {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-    });
-
-  const openDatePicker = () => setShowDatePicker(true);
-  const closeDatePicker = () => setShowDatePicker(false);
-
-  const onDateChange = (_: any, selectedDate?: Date) => {
-    closeDatePicker();
-    if (selectedDate) {
-      updateFormData("date", selectedDate);
+  // Load crime data by UUID when crimeId is provided
+  useEffect(() => {
+    if (options.crimeId) {
+      loadCrimeById(options.crimeId);
     }
-  };
+  }, [options.crimeId]);
 
-  const pickImage = async () => {
+  // Load crime data from AsyncStorage using UUID
+  const loadCrimeById = useCallback(
+    async (crimeId: string) => {
+      try {
+        setIsLoading(true);
+        const crimesJson = await AsyncStorage.getItem("crimes");
+
+        if (crimesJson) {
+          const crimes: Crime[] = JSON.parse(crimesJson);
+          const crime = crimes.find((c) => c.id === crimeId);
+
+          if (crime) {
+            setFormData({
+              title: crime.title,
+              details: crime.details,
+              date: new Date(crime.date),
+              solved: crime.solved,
+              image: crime.image,
+            });
+          } else {
+            throw new Error(`Crime with ID ${crimeId} not found`);
+          }
+        } else {
+          throw new Error("No crimes data found");
+        }
+      } catch {
+        const errorMessage = "Failed to load crime details";
+        Alert.alert("Error", errorMessage);
+        options.onLoadError?.(new Error(errorMessage));
+      } finally {
+        setIsLoading(false);
+      }
+    },
+    [options]
+  );
+
+  const updateFormData = useCallback(
+    <K extends keyof FormData>(field: K, value: FormData[K]) => {
+      setFormData((prev) => ({ ...prev, [field]: value }));
+    },
+    []
+  );
+
+  const formatDate = useCallback(
+    (date: Date) =>
+      date.toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      }),
+    []
+  );
+
+  const openDatePicker = useCallback(() => setShowDatePicker(true), []);
+
+  const onDateChange = useCallback(
+    (_: any, selectedDate?: Date) => {
+      setShowDatePicker(false);
+      if (selectedDate) {
+        updateFormData("date", selectedDate);
+      }
+    },
+    [updateFormData]
+  );
+
+  const pickImage = useCallback(async () => {
     try {
       const result = await ImagePicker.launchImageLibraryAsync({
         mediaTypes: "images",
@@ -74,21 +127,25 @@ export const useCrimeForm = (options: UseCrimeFormOptions = {}) => {
       if (!result.canceled) {
         updateFormData("image", result.assets[0].uri);
       }
-    } catch (error) {
+    } catch {
       Alert.alert("Error", "Failed to pick image. Please try again.");
     }
-  };
+  }, [updateFormData]);
 
-  // Form validation
-  const validateForm = (): boolean => {
+  const validateForm = useCallback((): boolean => {
     if (!formData.title.trim()) {
       Alert.alert("Missing Information", "Please enter a title for the crime.");
       return false;
     }
     return true;
-  };
+  }, [formData.title]);
 
-  const saveCrime = async (): Promise<boolean> => {
+  // Generate UUID for new crimes
+  const generateCrimeId = useCallback(async (): Promise<string> => {
+    return await Crypto.randomUUID();
+  }, []);
+
+  const saveCrime = useCallback(async (): Promise<boolean> => {
     if (!validateForm()) {
       return false;
     }
@@ -96,92 +153,81 @@ export const useCrimeForm = (options: UseCrimeFormOptions = {}) => {
     try {
       setIsSaving(true);
 
-      const newCrime: Crime = {
-        id: Date.now().toString(),
-        title: formData.title,
-        details: formData.details,
-        date: formData.date.toISOString(),
-        solved: formData.solved,
-        image: formData.image,
-        createdAt: new Date().toISOString(),
-      };
-
       const crimesJson = await AsyncStorage.getItem("crimes");
       const crimes: Crime[] = crimesJson ? JSON.parse(crimesJson) : [];
-      crimes.push(newCrime);
+      const now = new Date().toISOString();
+
+      if (options.crimeId) {
+        // Update existing crime
+        const crimeIndex = crimes.findIndex((c) => c.id === options.crimeId);
+        if (crimeIndex !== -1) {
+          crimes[crimeIndex] = {
+            ...crimes[crimeIndex],
+            title: formData.title,
+            details: formData.details,
+            date: formData.date.toISOString(),
+            solved: formData.solved,
+            image: formData.image,
+            updatedAt: now,
+          };
+        } else {
+          throw new Error("Crime not found for update");
+        }
+      } else {
+        // Create new crime with UUID
+        const crimeId = await generateCrimeId();
+        const newCrime: Crime = {
+          id: crimeId,
+          title: formData.title,
+          details: formData.details,
+          date: formData.date.toISOString(),
+          solved: formData.solved,
+          image: formData.image,
+          createdAt: now,
+          updatedAt: now,
+        };
+        crimes.push(newCrime);
+      }
+
       await AsyncStorage.setItem("crimes", JSON.stringify(crimes));
 
-      Alert.alert("Success", "Crime report saved successfully", [
-        {
-          text: "OK",
-          onPress: () => options.onSaveSuccess?.(),
-        },
-      ]);
+      Alert.alert(
+        "Success",
+        `Crime report ${options.crimeId ? "updated" : "saved"} successfully`,
+        [
+          {
+            text: "OK",
+            onPress: () => options.onSaveSuccess?.(),
+          },
+        ]
+      );
 
       return true;
-    } catch (error) {
-      const errorMessage = "Failed to save crime report. Please try again.";
+    } catch {
+      const errorMessage = `Failed to ${
+        options.crimeId ? "update" : "save"
+      } crime report. Please try again.`;
       Alert.alert("Error", errorMessage);
       options.onSaveError?.(new Error(errorMessage));
       return false;
     } finally {
       setIsSaving(false);
     }
-  };
-
-  const resetForm = () => {
-    setFormData({
-      title: "",
-      details: "",
-      date: new Date(),
-      solved: false,
-      image: null,
-    });
-  };
-
-  const loadCrime = async (crimeId: string): Promise<boolean> => {
-    try {
-      const crimesJson = await AsyncStorage.getItem("crimes");
-      if (crimesJson) {
-        const crimes: Crime[] = JSON.parse(crimesJson);
-        const crime = crimes.find((c) => c.id === crimeId);
-
-        if (crime) {
-          setFormData({
-            title: crime.title,
-            details: crime.details,
-            date: new Date(crime.date),
-            solved: crime.solved,
-            image: crime.image,
-          });
-          return true;
-        }
-      }
-      return false;
-    } catch (error) {
-      Alert.alert("Error", "Failed to load crime details.");
-      return false;
-    }
-  };
+  }, [formData, validateForm, options, generateCrimeId]);
 
   return {
     // State
     formData,
     showDatePicker,
     isSaving,
+    isLoading,
 
     // Actions
     updateFormData,
     openDatePicker,
-    closeDatePicker,
     onDateChange,
     pickImage,
     saveCrime,
-    resetForm,
-    loadCrime,
-
-    // Utilities
     formatDate,
-    validateForm,
   };
 };
