@@ -1,6 +1,5 @@
 import { useState, useCallback, useEffect } from "react";
 import { Alert } from "react-native";
-import * as ImagePicker from "expo-image-picker";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Crypto from "expo-crypto";
 
@@ -39,7 +38,6 @@ export const useCrimeForm = (options: UseCrimeFormOptions = {}) => {
     image: null,
   });
 
-  const [showDatePicker, setShowDatePicker] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -92,45 +90,6 @@ export const useCrimeForm = (options: UseCrimeFormOptions = {}) => {
     },
     []
   );
-
-  const formatDate = useCallback(
-    (date: Date) =>
-      date.toLocaleDateString("en-US", {
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-      }),
-    []
-  );
-
-  const openDatePicker = useCallback(() => setShowDatePicker(true), []);
-
-  const onDateChange = useCallback(
-    (_: any, selectedDate?: Date) => {
-      setShowDatePicker(false);
-      if (selectedDate) {
-        updateFormData("date", selectedDate);
-      }
-    },
-    [updateFormData]
-  );
-
-  const pickImage = useCallback(async () => {
-    try {
-      const result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: "images",
-        allowsEditing: true,
-        aspect: [4, 3],
-        quality: 0.8,
-      });
-
-      if (!result.canceled) {
-        updateFormData("image", result.assets[0].uri);
-      }
-    } catch {
-      Alert.alert("Error", "Failed to pick image. Please try again.");
-    }
-  }, [updateFormData]);
 
   const validateForm = useCallback((): boolean => {
     if (!formData.title.trim()) {
@@ -216,18 +175,10 @@ export const useCrimeForm = (options: UseCrimeFormOptions = {}) => {
   }, [formData, validateForm, options, generateCrimeId]);
 
   return {
-    // State
     formData,
-    showDatePicker,
     isSaving,
     isLoading,
-
-    // Actions
     updateFormData,
-    openDatePicker,
-    onDateChange,
-    pickImage,
     saveCrime,
-    formatDate,
   };
 };

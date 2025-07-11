@@ -10,14 +10,11 @@ import {
   ActivityIndicator,
 } from "react-native";
 import { useTheme } from "../context/ThemeContext";
-import DateTimePicker from "@react-native-community/datetimepicker";
 import { useRouter, useLocalSearchParams } from "expo-router";
-
 import TextInputField from "../components/forms/TextInputField";
 import DatePickerField from "../components/forms/DatePickerField";
 import CheckboxField from "../components/forms/CheckboxField";
 import ImagePickerField from "../components/forms/ImagePickerField";
-
 import { useCrimeForm } from "../hooks/useCrimeForm";
 
 export default function CrimeDetailScreen() {
@@ -28,20 +25,11 @@ export default function CrimeDetailScreen() {
   const crimeId = params.id as string | undefined;
   const isEditMode = params.mode === "edit" && crimeId;
 
-  const {
-    formData,
-    showDatePicker,
-    isSaving,
-    isLoading,
-    updateFormData,
-    onDateChange,
-    saveCrime,
-    formatDate,
-    openDatePicker,
-  } = useCrimeForm({
-    crimeId: isEditMode ? crimeId : undefined,
-    onLoadError: () => router.back(),
-  });
+  const { formData, isSaving, isLoading, updateFormData, saveCrime } =
+    useCrimeForm({
+      crimeId: isEditMode ? crimeId : undefined,
+      onLoadError: () => router.back(),
+    });
 
   if (isLoading) {
     return (
@@ -71,8 +59,7 @@ export default function CrimeDetailScreen() {
           <DatePickerField
             label="Date"
             date={formData.date}
-            onPress={openDatePicker}
-            formatDate={formatDate}
+            onDateChange={(date) => updateFormData("date", date)}
             style={styles.datePickerContainer}
           />
 
@@ -108,15 +95,6 @@ export default function CrimeDetailScreen() {
             {isSaving ? "SAVING..." : isEditMode ? "UPDATE" : "SAVE"}
           </Text>
         </Pressable>
-
-        {showDatePicker && (
-          <DateTimePicker
-            value={formData.date}
-            mode="date"
-            display="default"
-            onChange={onDateChange}
-          />
-        )}
       </ScrollView>
     </KeyboardAvoidingView>
   );
