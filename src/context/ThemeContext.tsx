@@ -8,10 +8,7 @@ import React, {
 import { StyleSheet } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
-// Define theme types
 type ThemeType = "light" | "dark" | "blue" | "green" | "sepia" | "purple";
-
-// Define theme colors
 interface ThemeColors {
   background: string;
   text: string;
@@ -57,8 +54,6 @@ const themes: Record<ThemeType, ThemeColors> = {
     secondary: "#7B1FA2",
   },
 };
-
-// Create theme context
 interface ThemeContextType {
   theme: ThemeType;
   colors: ThemeColors;
@@ -117,8 +112,8 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
       if (savedTheme && Object.keys(themes).includes(savedTheme)) {
         setThemeState(savedTheme as ThemeType);
       }
-    } catch (error) {
-      console.error("Failed to load theme:", error);
+    } catch {
+      // Silently fail and use default theme
     } finally {
       setIsLoading(false);
     }
@@ -128,8 +123,8 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
     try {
       await AsyncStorage.setItem(THEME_STORAGE_KEY, newTheme);
       setThemeState(newTheme);
-    } catch (error) {
-      console.error("Failed to save theme:", error);
+    } catch {
+      // Still update theme state even if storage fails
       setThemeState(newTheme);
     }
   };
@@ -174,7 +169,6 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
   );
 };
 
-// Custom hook to use the theme context
 export const useTheme = (): ThemeContextType => {
   const context = useContext(ThemeContext);
   if (context === undefined) {

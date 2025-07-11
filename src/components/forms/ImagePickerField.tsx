@@ -20,8 +20,19 @@ export default function ImagePickerField({
 
   const pickImage = async () => {
     try {
+      const permissionResult =
+        await ImagePicker.requestMediaLibraryPermissionsAsync();
+
+      if (permissionResult.granted === false) {
+        Alert.alert(
+          "Permission Required",
+          "Permission to access camera roll is required to select images."
+        );
+        return;
+      }
+
       const result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ["images"],
+        mediaTypes: ImagePicker.MediaTypeOptions.Images,
         allowsEditing: true,
         aspect: [4, 3],
         quality: 0.8,
@@ -30,7 +41,7 @@ export default function ImagePickerField({
       if (!result.canceled) {
         onImageSelected(result.assets[0].uri);
       }
-    } catch (error) {
+    } catch {
       Alert.alert("Error", "Failed to pick image. Please try again.");
     }
   };
@@ -54,8 +65,10 @@ export default function ImagePickerField({
             style={[styles.photoButton, { backgroundColor: colors.primary }]}
             onPress={pickImage}
           >
-            <Ionicons name="image" size={18} color="#fff" />
-            <Text style={styles.photoButtonText}>
+            <Ionicons name="image" size={18} color={colors.background} />
+            <Text
+              style={[styles.photoButtonText, { color: colors.background }]}
+            >
               {imageUri ? "Change" : "Select"}
             </Text>
           </Pressable>
@@ -68,8 +81,12 @@ export default function ImagePickerField({
               ]}
               onPress={removeImage}
             >
-              <Ionicons name="trash" size={16} color="#fff" />
-              <Text style={styles.removeButtonText}>Remove</Text>
+              <Ionicons name="trash" size={16} color={colors.background} />
+              <Text
+                style={[styles.removeButtonText, { color: colors.background }]}
+              >
+                Remove
+              </Text>
             </Pressable>
           )}
         </View>
@@ -85,14 +102,17 @@ export default function ImagePickerField({
                 ]}
                 onPress={pickImage}
               >
-                <Ionicons name="image" size={24} color="#fff" />
+                <Ionicons name="image" size={24} color={colors.background} />
               </Pressable>
             </View>
           ) : (
             <Pressable
               style={[
                 styles.imagePlaceholder,
-                { backgroundColor: colors.text + "20" },
+                {
+                  backgroundColor: colors.text + "20",
+                  borderColor: colors.text + "40",
+                },
               ]}
               onPress={pickImage}
             >
@@ -129,7 +149,6 @@ const styles = StyleSheet.create({
     borderRadius: 16,
   },
   photoButtonText: {
-    color: "#fff",
     fontSize: 12,
     fontWeight: "500",
     marginLeft: 4,
@@ -142,7 +161,6 @@ const styles = StyleSheet.create({
     borderRadius: 16,
   },
   removeButtonText: {
-    color: "#fff",
     fontSize: 12,
     fontWeight: "500",
     marginLeft: 4,
@@ -175,7 +193,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     borderWidth: 2,
     borderStyle: "dashed",
-    borderColor: "rgba(0, 0, 0, 0.2)",
   },
   placeholderText: {
     fontSize: 14,
