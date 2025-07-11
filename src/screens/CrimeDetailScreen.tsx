@@ -35,7 +35,6 @@ export default function CrimeDetailScreen() {
     isLoading,
     updateFormData,
     onDateChange,
-    pickImage,
     saveCrime,
     formatDate,
     openDatePicker,
@@ -97,7 +96,7 @@ export default function CrimeDetailScreen() {
         <ImagePickerField
           label="Evidence Photo"
           imageUri={formData.image}
-          onPickImage={pickImage}
+          onImageSelected={(uri) => updateFormData("image", uri)}
         />
 
         <Pressable

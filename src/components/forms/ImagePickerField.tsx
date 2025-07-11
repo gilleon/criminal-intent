@@ -1,42 +1,100 @@
 import React from "react";
-import { View, Text, Pressable, Image, StyleSheet } from "react-native";
+import { View, Text, Pressable, Image, StyleSheet, Alert } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import * as ImagePicker from "expo-image-picker";
 import { useTheme } from "../../context/ThemeContext";
 import FormField from "./FormField";
 
 type ImagePickerFieldProps = {
   label: string;
   imageUri: string | null;
-  onPickImage: () => void;
+  onImageSelected: (uri: string | null) => void;
 };
 
 export default function ImagePickerField({
   label,
   imageUri,
-  onPickImage,
+  onImageSelected,
 }: ImagePickerFieldProps) {
   const { colors } = useTheme();
+
+  const pickImage = async () => {
+    try {
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ["images"],
+        allowsEditing: true,
+        aspect: [4, 3],
+        quality: 0.8,
+      });
+
+      if (!result.canceled) {
+        onImageSelected(result.assets[0].uri);
+      }
+    } catch (error) {
+      Alert.alert("Error", "Failed to pick image. Please try again.");
+    }
+  };
+
+  const removeImage = () => {
+    Alert.alert("Remove Image", "Are you sure you want to remove this image?", [
+      { text: "Cancel", style: "cancel" },
+      {
+        text: "Remove",
+        style: "destructive",
+        onPress: () => onImageSelected(null),
+      },
+    ]);
+  };
 
   return (
     <FormField label={label}>
       <View>
-        <Pressable
-          style={[styles.photoButton, { backgroundColor: colors.primary }]}
-          onPress={onPickImage}
-        >
-          <Ionicons name="camera" size={18} color="#fff" />
-          <Text style={styles.photoButtonText}>Select</Text>
-        </Pressable>
+        <View style={styles.buttonContainer}>
+          <Pressable
+            style={[styles.photoButton, { backgroundColor: colors.primary }]}
+            onPress={pickImage}
+          >
+            <Ionicons name="image" size={18} color="#fff" />
+            <Text style={styles.photoButtonText}>
+              {imageUri ? "Change" : "Select"}
+            </Text>
+          </Pressable>
+
+          {imageUri && (
+            <Pressable
+              style={[
+                styles.removeButton,
+                { backgroundColor: colors.secondary },
+              ]}
+              onPress={removeImage}
+            >
+              <Ionicons name="trash" size={16} color="#fff" />
+              <Text style={styles.removeButtonText}>Remove</Text>
+            </Pressable>
+          )}
+        </View>
 
         <View style={styles.imageSection}>
           {imageUri ? (
-            <Image source={{ uri: imageUri }} style={styles.crimeImage} />
+            <View style={styles.imageContainer}>
+              <Image source={{ uri: imageUri }} style={styles.crimeImage} />
+              <Pressable
+                style={[
+                  styles.overlayButton,
+                  { backgroundColor: colors.primary + "80" },
+                ]}
+                onPress={pickImage}
+              >
+                <Ionicons name="image" size={24} color="#fff" />
+              </Pressable>
+            </View>
           ) : (
-            <View
+            <Pressable
               style={[
                 styles.imagePlaceholder,
                 { backgroundColor: colors.text + "20" },
               ]}
+              onPress={pickImage}
             >
               <Ionicons
                 name="image-outline"
@@ -46,9 +104,9 @@ export default function ImagePickerField({
               <Text
                 style={[styles.placeholderText, { color: colors.text + "60" }]}
               >
-                No photo selected
+                Tap to add photo
               </Text>
-            </View>
+            </Pressable>
           )}
         </View>
       </View>
@@ -57,14 +115,18 @@ export default function ImagePickerField({
 }
 
 const styles = StyleSheet.create({
+  buttonContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginBottom: 8,
+    gap: 8,
+  },
   photoButton: {
     flexDirection: "row",
     alignItems: "center",
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 16,
-    alignSelf: "flex-start",
-    marginBottom: 8,
   },
   photoButtonText: {
     color: "#fff",
@@ -72,14 +134,51 @@ const styles = StyleSheet.create({
     fontWeight: "500",
     marginLeft: 4,
   },
-  imageSection: { position: "relative" },
-  crimeImage: { width: "100%", height: 140, borderRadius: 6 },
+  removeButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 16,
+  },
+  removeButtonText: {
+    color: "#fff",
+    fontSize: 12,
+    fontWeight: "500",
+    marginLeft: 4,
+  },
+  imageSection: {
+    position: "relative",
+  },
+  imageContainer: {
+    position: "relative",
+  },
+  crimeImage: {
+    width: "100%",
+    height: 140,
+    borderRadius: 6,
+  },
+  overlayButton: {
+    position: "absolute",
+    top: 8,
+    right: 8,
+    padding: 8,
+    borderRadius: 20,
+    justifyContent: "center",
+    alignItems: "center",
+  },
   imagePlaceholder: {
     width: "100%",
     height: 140,
     borderRadius: 6,
     justifyContent: "center",
     alignItems: "center",
+    borderWidth: 2,
+    borderStyle: "dashed",
+    borderColor: "rgba(0, 0, 0, 0.2)",
   },
-  placeholderText: { fontSize: 14, marginTop: 8 },
+  placeholderText: {
+    fontSize: 14,
+    marginTop: 8,
+  },
 });
