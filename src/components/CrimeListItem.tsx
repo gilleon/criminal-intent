@@ -14,7 +14,7 @@ export const CrimeListItem: React.FC<CrimeListItemProps> = ({
   crime,
   onPress,
 }) => {
-  const { colors, styles: themeStyles } = useTheme();
+  const { colors, theme, styles: themeStyles } = useTheme();
 
   return (
     <Pressable
@@ -24,6 +24,8 @@ export const CrimeListItem: React.FC<CrimeListItemProps> = ({
           backgroundColor: colors.background,
           borderLeftColor: crime.solved ? colors.primary : colors.secondary,
           opacity: pressed ? 0.7 : 1,
+          shadowColor: theme === "dark" ? colors.text : "black",
+          borderWidth: theme === "dark" ? 1 : 0,
         },
       ]}
       onPress={() => onPress(crime.id)}
@@ -59,7 +61,6 @@ const styles = StyleSheet.create({
     marginBottom: 12,
     borderRadius: 8,
     borderLeftWidth: 4,
-    shadowColor: "black",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 3,
