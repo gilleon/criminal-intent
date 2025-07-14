@@ -30,16 +30,16 @@ const themes: Record<ThemeType, ThemeColors> = {
     secondary: "#7B68EE",
   },
   blue: {
-    background: "#E8F0FE",
-    text: "#0A2463",
-    primary: "#3E92CC",
-    secondary: "#2D82B7",
+    background: "#0A1929",
+    text: "#E3F2FD",
+    primary: "#64B5F6",
+    secondary: "#42A5F5",
   },
   green: {
-    background: "#F1F7ED",
-    text: "#1E3F20",
-    primary: "#4CB944",
-    secondary: "#2E8B57",
+    background: "#1B2E1B",
+    text: "#E8F5E8",
+    primary: "#66BB6A",
+    secondary: "#4CAF50",
   },
   sepia: {
     background: "#F9F3DF",
@@ -48,10 +48,10 @@ const themes: Record<ThemeType, ThemeColors> = {
     secondary: "#A47E3B",
   },
   purple: {
-    background: "#F3E5F5",
-    text: "#4A148C",
-    primary: "#9C27B0",
-    secondary: "#7B1FA2",
+    background: "#2D1B44",
+    text: "#E1BEE7",
+    primary: "#BA68C8",
+    secondary: "#AB47BC",
   },
 };
 interface ThemeContextType {
@@ -113,7 +113,6 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
         setThemeState(savedTheme as ThemeType);
       }
     } catch {
-      // Silently fail and use default theme
     } finally {
       setIsLoading(false);
     }
@@ -124,7 +123,6 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
       await AsyncStorage.setItem(THEME_STORAGE_KEY, newTheme);
       setThemeState(newTheme);
     } catch {
-      // Still update theme state even if storage fails
       setThemeState(newTheme);
     }
   };
