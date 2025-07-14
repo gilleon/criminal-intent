@@ -2,6 +2,7 @@ import React, { useContext } from "react";
 import { Stack } from "expo-router";
 import { ThemeProvider, useTheme } from "../src/context/ThemeContext";
 import HeaderRight from "../src/components/HeaderRight";
+import CrimeDetailHeader from "../src/components/CrimeDetailHeader";
 
 export default function RootLayout() {
   return (
@@ -49,6 +50,7 @@ function StackWithTheme() {
         options={{
           headerShown: true,
           title: "Criminal Intent",
+          headerRight: () => <CrimeDetailHeader />,
         }}
       />
     </Stack>
