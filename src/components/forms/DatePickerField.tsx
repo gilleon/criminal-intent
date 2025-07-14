@@ -30,7 +30,7 @@ export default function DatePickerField({
   };
 
   const handleDateChange = (event: any, selectedDate?: Date) => {
-    setShowPicker(Platform.OS === "ios");
+    setShowPicker(false);
 
     if (selectedDate) {
       onDateChange(selectedDate);
@@ -64,13 +64,27 @@ export default function DatePickerField({
         </Pressable>
 
         {showPicker && (
-          <DateTimePicker
-            value={date}
-            mode="date"
-            display={Platform.OS === "ios" ? "spinner" : "default"}
-            onChange={handleDateChange}
-            maximumDate={new Date()}
-          />
+          <View>
+            <DateTimePicker
+              value={date}
+              mode="date"
+              display={Platform.OS === "ios" ? "spinner" : "default"}
+              onChange={handleDateChange}
+              maximumDate={new Date()}
+            />
+            {Platform.OS === "ios" && (
+              <Pressable
+                style={[styles.doneButton, { backgroundColor: colors.primary }]}
+                onPress={() => setShowPicker(false)}
+              >
+                <Text
+                  style={[styles.doneButtonText, { color: colors.background }]}
+                >
+                  Done
+                </Text>
+              </Pressable>
+            )}
+          </View>
         )}
       </View>
     </FormField>
@@ -90,6 +104,17 @@ const styles = StyleSheet.create({
   dateButtonText: {
     fontSize: 16,
     flex: 1,
+    fontWeight: "500",
+  },
+  doneButton: {
+    padding: 10,
+    borderRadius: 8,
+    alignItems: "center",
+    justifyContent: "center",
+    marginTop: 10,
+  },
+  doneButtonText: {
+    fontSize: 16,
     fontWeight: "500",
   },
 });
